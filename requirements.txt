@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+asyncpg
+pydantic[email]        # EmailStr (chunk 2)
+pydantic-settings
+argon2-cffi            # password hashing (chunk 2)
+PyJWT                  # tokens (chunk 2)
+redis                  # rate limiting (chunk 6)
+fastembed              # local embeddings (chunk 7)
+pytest
+pytest-asyncio
+httpx

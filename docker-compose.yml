@@ -1,0 +1,46 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16   # Postgres 16 + the pgvector extension
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: mini_baas
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d mini_baas"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # Inside the compose network, services are reached by service name, not localhost.
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/mini_baas
+      REDIS_URL: redis://redis:6379/0
+      # Read from your .env file next to this compose file. No fallback:
+      # compose stops with this message if it's missing.
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in .env}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  pgdata:
