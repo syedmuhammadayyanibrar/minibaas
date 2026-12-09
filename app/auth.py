@@ -60,8 +60,7 @@ async def optional_claims(
 ) -> dict | None:
     return None if creds is None else _decode(creds)
 
-
-# ---------- helpers ----------
+#########help
 
 async def issue_tokens(conn, user_id, email: str, session_id) -> dict:
     refresh = new_refresh_token()
